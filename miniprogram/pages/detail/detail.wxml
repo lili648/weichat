@@ -1,0 +1,96 @@
+<view class="page">
+
+  <view class="card head-card">
+    <image wx:if="{{imageUrl}}" class="herb-img" src="{{imageUrl}}" mode="aspectFill" bindtap="previewHerb"></image>
+    <view class="herb-title">
+      <view class="herb-name">{{zh}}</view>
+      <view class="herb-pinyin">{{pinyin}}</view>
+    </view>
+    <view class="head-tags">
+      <text class="tag" wx:if="{{prob}}">识别置信度 {{prob}}%</text>
+      <text class="tag" wx:if="{{profile.category}}">{{profile.category}}</text>
+      <text class="tag tag-gold" wx:if="{{profile.nature}}">{{profile.nature}}</text>
+    </view>
+    <view class="muted" wx:if="{{profile.alias}}">别名：{{profile.alias}}</view>
+  </view>
+
+  <view class="card" wx:if="{{loading}}">
+    <view class="muted">档案加载中…</view>
+  </view>
+
+  <view class="card" wx:if="{{errMsg}}">
+    <view class="err">{{errMsg}}</view>
+  </view>
+
+  <!-- 药材档案 -->
+  <block wx:if="{{profile}}">
+    <view class="card" wx:if="{{profile.summary}}">
+      <view class="section-title">概述</view>
+      <view class="para">{{profile.summary}}</view>
+    </view>
+
+    <view class="card" wx:if="{{profile.functions.length}}">
+      <view class="section-title">主要功效</view>
+      <view class="li" wx:for="{{profile.functions}}" wx:key="*this">· {{item}}</view>
+    </view>
+
+    <view class="card" wx:if="{{profile.applications.length}}">
+      <view class="section-title">临床应用</view>
+      <view class="li" wx:for="{{profile.applications}}" wx:key="*this">· {{item}}</view>
+    </view>
+
+    <view class="card" wx:if="{{profile.usage}}">
+      <view class="section-title">用法用量</view>
+      <view class="para">{{profile.usage}}</view>
+    </view>
+
+    <view class="card warn-card" wx:if="{{profile.caution}}">
+      <view class="section-title warn-title">使用注意</view>
+      <view class="para warn-text">{{profile.caution}}</view>
+    </view>
+  </block>
+
+  <view class="card" wx:if="{{!profile && !loading}}">
+    <view class="muted">该药材暂无档案资料。</view>
+  </view>
+
+  <!-- AI 解读 -->
+  <view class="card ai-card">
+    <view class="section-title">AI 智能解读</view>
+    <view class="muted ai-tip">基于本地药材档案生成，仅供参考，不替代医师诊断</view>
+
+    <view class="ai-body" wx:if="{{aiLines.length}}">
+      <view class="ai-line" wx:for="{{aiLines}}" wx:key="index">{{item}}</view>
+      <view class="ai-retry" bindtap="explain">重新生成</view>
+    </view>
+
+    <view class="ai-loading" wx:if="{{aiLoading}}">
+      <view class="spinner"></view>
+      <text>正在生成解读…</text>
+    </view>
+
+    <view class="err" wx:if="{{aiError}}">{{aiError}}</view>
+
+    <view class="btn-primary" wx:if="{{!aiLines.length && !aiLoading}}" bindtap="explain">生成 AI 解读</view>
+  </view>
+
+  <!-- 追问 -->
+  <view class="card">
+    <view class="section-title">继续追问</view>
+    <view class="chat">
+      <view class="bubble-row {{item.role === 'user' ? 'right' : 'left'}}" wx:for="{{messages}}" wx:key="index">
+        <view class="bubble {{item.role === 'user' ? 'me' : 'ai'}}">{{item.text}}</view>
+      </view>
+      <view class="bubble-row left" wx:if="{{asking}}">
+        <view class="bubble ai">思考中…</view>
+      </view>
+      <view class="muted chat-empty" wx:if="{{messages.length === 0}}">例如：这个药材和同类药有什么区别？怎么辨别真伪？</view>
+    </view>
+
+    <view class="ask-row">
+      <input class="ask-input" value="{{question}}" bindinput="onQuestion" confirm-type="send" bindconfirm="ask" placeholder="围绕这味药提问…" maxlength="300" />
+      <view class="ask-btn {{asking ? 'disabled' : ''}}" bindtap="ask">发送</view>
+    </view>
+  </view>
+
+</view>

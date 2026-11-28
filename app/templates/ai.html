@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}AI 问答 · 中药饮片识别{% endblock %}
+
+{% block content %}
+<section class="hero hero-ai">
+  <h1>AI 问答</h1>
+  <p class="sub">直接向本机部署的 Qwen2.5-7B 提问，不依赖识别记录；自动携带最近 8 轮上下文连续追问。</p>
+  <div class="chips">
+    <span class="chip" id="chatState" data-state="wait">模型检测中…</span>
+    <span class="chip" id="chatCount">尚无对话</span>
+    <button class="chip chip-btn" id="chatClear" type="button">清空对话</button>
+  </div>
+</section>
+
+<div class="chat-shell">
+  <div class="chat-log" id="chatLog" aria-live="polite">
+    <div class="chat-empty" id="chatEmpty">
+      <div class="ce-icon" aria-hidden="true">问</div>
+      <p class="ce-title">想问点什么？</p>
+      <p class="ce-sub">药材功效、性味归经、性状鉴别、炮制与配伍禁忌都可以直接问，也可以问通识问题。</p>
+    </div>
+  </div>
+
+  <div class="chat-sugg" id="chatSugg">
+    <button type="button" data-q="黄连和黄芩的功效有什么不同？">黄连与黄芩的区别</button>
+    <button type="button" data-q="附子为什么要先煎？">附子为何先煎</button>
+    <button type="button" data-q="川贝母和浙贝母怎么从性状上区分？">川贝母与浙贝母鉴别</button>
+    <button type="button" data-q="十八反里甘草反哪些药？">十八反禁忌</button>
+  </div>
+
+  <form class="chat-form" id="chatForm">
+    <textarea id="chatInput" rows="1" maxlength="500" autocomplete="off"
+              placeholder="输入问题，例如：黄芪和党参的补气侧重点有何不同？"></textarea>
+    <div class="chat-side">
+      <span class="chat-tip" id="chatTip">Enter 发送 · Shift+Enter 换行</span>
+      <button class="chat-stop" id="chatStop" type="button" hidden>停止</button>
+      <button class="chat-send" id="chatSend" type="submit">发送</button>
+    </div>
+  </form>
+</div>
+
+<p class="ai-note">回答由本机 Qwen2.5-7B-Instruct 生成，仅供学习参考，不构成诊断或用药建议；用药请遵医嘱。</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='ai_chat.js') }}?v=20261128"></script>
+{% endblock %}

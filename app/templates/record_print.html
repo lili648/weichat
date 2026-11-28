@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ top.zh or top.en or '识别记录' }} · 识别报告</title>
+<style>
+  :root { --ink:#1f2622; --muted:#6b7a72; --line:#dfe6e1; --brand:#2f6f4f; --soft:#f3f7f4; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 20px 56px; font:14px/1.75 "Microsoft YaHei","PingFang SC",sans-serif; color:var(--ink); background:#fff; }
+  .sheet { max-width:760px; margin:0 auto; }
+  header.rep { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; border-bottom:2px solid var(--brand); padding-bottom:12px; }
+  header.rep h1 { margin:0; font-size:24px; letter-spacing:1px; }
+  header.rep .brand { font-size:12px; color:var(--muted); text-align:right; line-height:1.6; }
+  .hero { display:flex; gap:18px; margin-top:20px; align-items:flex-start; }
+  .hero img { width:180px; height:180px; object-fit:cover; border-radius:10px; border:1px solid var(--line); flex:0 0 auto; }
+  .hero .meta { flex:1 1 auto; min-width:0; }
+  .name { font-size:22px; font-weight:700; margin:0 0 4px; }
+  .pinyin { color:var(--muted); font-size:12px; letter-spacing:.5px; text-transform:capitalize; }
+  .conf { display:inline-block; margin-top:10px; padding:4px 12px; border-radius:999px; background:var(--soft); color:var(--brand); font-weight:700; font-size:13px; }
+  table.facts { width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; }
+  table.facts th, table.facts td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.facts th { width:88px; color:var(--muted); font-weight:400; white-space:nowrap; }
+  h2 { font-size:15px; margin:26px 0 8px; padding-left:9px; border-left:4px solid var(--brand); }
+  ul.cand { margin:0; padding:0; list-style:none; font-size:13px; }
+  ul.cand li { display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px dashed var(--line); }
+  ul.cand .nm { flex:0 0 130px; }
+  ul.cand .bar { flex:1 1 auto; height:7px; background:var(--soft); border-radius:99px; overflow:hidden; }
+  ul.cand .bar span { display:block; height:100%; background:var(--brand); border-radius:99px; }
+  ul.cand .pc { flex:0 0 56px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; }
+  .tags span { padding:3px 11px; border-radius:999px; background:var(--soft); color:var(--brand); font-size:12.5px; }
+  ul.plain { margin:6px 0 0; padding-left:20px; }
+  ul.plain li { margin:3px 0; }
+  .note { margin-top:26px; padding:11px 14px; background:var(--soft); border-radius:8px; font-size:12px; color:var(--muted); }
+  .foot { margin-top:22px; font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; gap:12px; }
+  .toolbar { position:fixed; right:20px; bottom:20px; display:flex; gap:10px; z-index:50; }
+  .toolbar button, .toolbar a { padding:9px 18px; border:0; border-radius:8px; background:var(--brand); color:#fff; font-size:13.5px; cursor:pointer; text-decoration:none; line-height:1.4; }
+  .toolbar button.ghost, .toolbar a.ghost { background:#fff; color:var(--brand); border:1px solid var(--brand); }
+  @media (max-width: 620px) {
+    body { padding:20px 14px 96px; }
+    .toolbar { left:12px; right:12px; bottom:12px; gap:10px; padding:8px 0 env(safe-area-inset-bottom, 0); }
+    .toolbar button, .toolbar a { flex:1 1 0; text-align:center; padding:12px 10px; font-size:14px; box-shadow:0 2px 10px rgba(31,38,34,.12); }
+  }
+  @media print {
+    body { padding:0; }
+    .toolbar { display:none; }
+    .hero img { border:0; }
+    h2 { break-after:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="rep">
+    <h1>中药饮片识别报告</h1>
+    <div class="brand">中药饮片识别系统<br>ResNet-18 · 本机离线推理</div>
+  </header>
+
+  <div class="hero">
+    {% if record.thumb %}
+    <img src="{{ url_for('pages.history_thumb', name=record.thumb) }}" alt="{{ top.zh or '识别图片' }}">
+    {% endif %}
+    <div class="meta">
+      <p class="name">{{ top.zh or top.en or '未知药材' }}</p>
+      <div class="pinyin">{{ top.en or '' }}{% if profile.alias %} · 别名 {{ profile.alias }}{% endif %}</div>
+      <div class="conf">识别置信度 {{ '%.1f'|format((top.prob or 0) * 100) }}%</div>
+      <table class="facts">
+        <tr><th>识别时间</th><td>{{ record.ts or '—' }}</td></tr>
+        <tr><th>原始文件</th><td>{{ record.filename or '—' }}{% if record.size_kb %}（{{ record.size_kb }} KB）{% endif %}</td></tr>
+        <tr><th>推理耗时</th><td>{% if record.elapsed_ms %}{{ record.elapsed_ms }} ms{% else %}—{% endif %}</td></tr>
+        {% if profile.category %}<tr><th>类别</th><td>{{ profile.category }}</td></tr>{% endif %}
+        {% if profile.nature %}<tr><th>性味归经</th><td>{{ profile.nature }}</td></tr>{% endif %}
+      </table>
+    </div>
+  </div>
+
+  {% if topk|length > 1 %}
+  <h2>候选结果</h2>
+  <ul class="cand">
+    {% for item in topk %}
+    <li>
+      <span class="nm">{{ item.zh or item.en }}</span>
+      <span class="bar"><span style="width: {{ '%.1f'|format((item.prob or 0) * 100) }}%"></span></span>
+      <span class="pc">{{ '%.1f'|format((item.prob or 0) * 100) }}%</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if profile.functions %}
+  <h2>主要功用</h2>
+  <div class="tags">{% for f in profile.functions %}<span>{{ f }}</span>{% endfor %}</div>
+  {% endif %}
+
+  {% if profile.applications %}
+  <h2>常见应用</h2>
+  <ul class="plain">{% for a in profile.applications %}<li>{{ a }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if profile.usage %}
+  <h2>用法用量</h2>
+  <p>{{ profile.usage }}</p>
+  {% endif %}
+
+  {% if profile.caution %}
+  <h2>使用注意</h2>
+  <p>{{ profile.caution }}</p>
+  {% endif %}
+
+  <p class="note">内容依据《中国药典》与中药学通用表述整理，仅供图鉴学习参考，不构成用药建议。涉及实际用药请遵医嘱。</p>
+
+  <div class="foot">
+    <span>报告生成时间：{{ printed_at }}</span>
+    <span>记录编号：{{ record.id or '—' }}</span>
+  </div>
+</div>
+
+<div class="toolbar">
+  <a class="ghost" id="repBack" href="/history">返回记录</a>
+  <button type="button" onclick="window.print()">打印 / 存为 PDF</button>
+</div>
+<script>
+  (function () {
+    var back = document.getElementById("repBack");
+    if (!back) return;
+    back.addEventListener("click", function (ev) {
+      // 由 window.open 打开的新窗口：直接关闭回到原标签页
+      if (window.opener && !window.opener.closed) {
+        ev.preventDefault();
+        window.close();
+        return;
+      }
+      // 同一标签页内跳转而来：后退可保住记录页的筛选、弹层与滚动位置
+      var ref = document.referrer || "";
+      if (window.history.length > 1 && ref && ref.indexOf(location.origin) === 0) {
+        ev.preventDefault();
+        window.history.back();
+      }
+      // 其余情况（直接打开链接、无历史）沿用 href="/history" 正常跳转
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}首页 · 中药饮片识别{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>中药饮片图鉴</h1>
+  <p class="sub">共 {{ total_classes }} 类、{{ total_samples }} 张样本图。支持按中文名、拼音或英文名搜索。</p>
+  <div class="searchbox">
+    <input id="herbSearch" type="search" placeholder="搜索：灵芝 / lingzhi / 金银花" aria-label="搜索中药材" autocomplete="off">
+    <button id="herbClear" class="ghost" type="button">清空</button>
+  </div>
+  <div class="chips">
+    <span class="chip" id="herbCount">显示 {{ total_classes }} 类</span>
+    <span class="chip">点图片可查看原图</span>
+    <a class="chip chip-link" href="{{ url_for('web.recognize') }}">去识别照片 →</a>
+  </div>
+</section>
+
+<section>
+  <div class="herb-grid" id="herbGrid">
+    {% for h in herbs %}
+    <article class="herb-card" data-key="{{ h.zh }} {{ h.pinyin }} {{ h.en }}" data-index="{{ h.index }}">
+      <a class="herb-thumb" href="{{ h.image_url }}" target="_blank" rel="noopener">
+        {% if h.has_image %}
+        <img src="{{ h.image_url }}" alt="{{ h.zh }} 示例图" loading="lazy">
+        {% else %}
+        <span>暂无图片</span>
+        {% endif %}
+      </a>
+      <div class="herb-body" role="button" tabindex="0" data-herb-detail="{{ h.pinyin }}" data-herb-name="{{ h.zh }}" title="查看药品详情">
+        <div class="herb-name">{{ h.zh }}</div>
+        <div class="herb-pinyin">{{ h.pinyin }}</div>
+        {% if h.profile and (h.profile.functions or h.profile.summary) %}
+        <div class="herb-func">
+          <span class="hf-tag">功效</span>
+          <span class="hf-text">{% if h.profile.functions %}{{ h.profile.functions | join('、') }}{% else %}{{ h.profile.summary }}{% endif %}</span>
+        </div>
+        {% endif %}
+        <div class="herb-foot">
+          <div class="herb-meta">样本 {{ h.samples }} 张</div>
+          <button class="herb-detail" type="button" data-herb-detail="{{ h.pinyin }}" data-herb-name="{{ h.zh }}">药品详情</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="herb-more" id="herbMoreWrap">
+    <button class="herb-more-btn" id="herbMore" type="button" aria-expanded="false">展开全部</button>
+  </div>
+
+  <p class="empty-search" id="herbEmpty" hidden>没有匹配的药材，换个关键词试试。</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('home.js') }}"></script>
+{% endblock %}

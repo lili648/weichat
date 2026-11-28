@@ -1,0 +1,35 @@
+<view class="page">
+
+  <view class="head-row" wx:if="{{records.length}}">
+    <view class="muted">共 {{records.length}} 条记录（最多保留 120 条）</view>
+    <view class="clear" bindtap="clearAll">清空</view>
+  </view>
+
+  <view class="err-box" wx:if="{{errMsg}}">
+    <view class="err">{{errMsg}}</view>
+    <view class="btn-ghost btn-sm retry" bindtap="load">重新加载</view>
+  </view>
+
+  <view class="list" wx:if="{{records.length}}">
+    <view class="item card" wx:for="{{records}}" wx:key="id" data-item="{{item}}" bindtap="goDetail">
+      <image wx:if="{{item.thumb}}" class="thumb" src="{{item.thumb}}" mode="aspectFill" data-url="{{item.thumb}}" catchtap="previewThumb"></image>
+      <view wx:else class="thumb placeholder">{{item.zh}}</view>
+
+      <view class="info">
+        <view class="row1">
+          <view class="name">{{item.zh}}</view>
+          <view class="pct">{{item.pct}}%</view>
+        </view>
+        <view class="bar">
+          <view class="bar-inner" style="width: {{item.pct}}%"></view>
+        </view>
+        <view class="meta">{{item.ts}} · {{item.elapsed}} ms</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && !records.length && !errMsg}}">
+    还没有识别记录{{'\n'}}去「识别」页拍一张试试
+  </view>
+
+</view>

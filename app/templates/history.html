@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}识别记录 · 中药饮片识别{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>识别记录</h1>
+  <p class="sub">每次识别成功后自动留存一张缩略图与前 5 个候选结果，仅保存在本机 data/app_data 目录。</p>
+  <div class="chips">
+    <span class="chip" id="recTotal">共 {{ total }} 条记录</span>
+    <a class="chip chip-link" href="{{ url_for('web.recognize') }}">去识别照片 →</a>
+  </div>
+</section>
+
+<div class="rec-tools">
+  <input class="rec-search" id="recSearch" type="search" placeholder="搜索药材名或文件名…" autocomplete="off">
+  <select class="rec-select" id="recConf">
+    <option value="all">全部置信度</option>
+    <option value="high">高（≥85%）</option>
+    <option value="mid">中（60%–85%）</option>
+    <option value="low">低（&lt;60%）</option>
+  </select>
+  <label class="rec-group"><input type="checkbox" id="recGroup"> 合并同药材</label>
+  <span class="muted small" id="recFilterTip"></span>
+</div>
+
+<div class="rec-actions">
+  <button id="recClear" class="ghost" type="button" {% if not records %}disabled{% endif %}>清空记录</button>
+  <span class="muted small" id="recTip"></span>
+</div>
+
+<div class="rec-empty" id="recEmpty"{% if records %} hidden{% endif %}>
+  <div class="re-icon" aria-hidden="true">识</div>
+  <p class="re-title">还没有识别记录</p>
+  <p class="re-sub" id="reMsg">去「照片识别」页上传一张中药饮片照片，识别成功后会自动留档在这里。</p>
+  <a class="re-btn" id="reBtn" href="{{ url_for('web.recognize') }}">去识别照片 →</a>
+</div>
+<ul class="rec-list" id="recList"></ul>
+
+<div class="rm-mask" id="recModal" hidden>
+  <div class="rm-panel" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <header class="rm-head">
+      <div class="rm-headline">
+        <h2 class="rm-title" id="rmTitle">—</h2>
+        <p class="rm-sub" id="rmSub"></p>
+      </div>
+      <button class="rm-close" type="button" data-rm-close="1" aria-label="关闭详情">×</button>
+    </header>
+    <div class="rm-body" id="rmBody"></div>
+    <footer class="rm-foot">
+      <a class="rm-btn" id="rmPrint" href="#">导出报告</a>
+      <button class="rm-btn primary" id="rmAsk" type="button">AI 药师解读</button>
+    </footer>
+  </div>
+</div>
+
+<script type="application/json" id="recSeed">{{ records|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('history.js') }}"></script>
+{% endblock %}

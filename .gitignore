@@ -1,0 +1,34 @@
+# dataset images (kept out of git; only the .txt manifests are tracked)
+train/
+val/
+
+# 运行时数据 / 爬取图库（301 MB，clone 后不需要；识别记录也属于个人数据）
+data/
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# editors / tooling
+.idea/
+.vscode/
+.mimocode/
+.obsidian/
+
+# model artifacts
+checkpoints/
+runs/
+*.pth
+*.pt
+*.onnx
+*.ckpt
+
+# 例外：仓库内随代码分发的权重（新机器 clone 后免训练即可打开界面）
+!weights/*.pth
+
+# 个人学习笔记（只留本机，不进仓库、不推送）
+docs/

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}指标看板 · 中药饮片识别{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>指标看板</h1>
+  <p class="sub">
+    训练用 dev 选模型与早停，val 只在训练结束后评一次 —— 下面的数字没有参与调参。
+  </p>
+</section>
+
+{% if not report.has_eval %}
+  <div class="notice">
+    <strong>还没有评估产物。</strong>
+    先跑 <code>python -m src.evaluate --weights runs/resnet18/best.pth</code>，
+    会生成 <code>runs/eval_val/</code> 下的指标与图表。
+  </div>
+{% endif %}
+
+{% if report.overall %}
+<section class="kpis">
+  <div class="kpi"><span>val 准确率</span><strong>{{ '%.2f' % (report.overall.acc * 100) }}%</strong></div>
+  <div class="kpi"><span>macro-F1</span><strong>{{ '%.4f' % (report.overall.macro_f1) }}</strong></div>
+  <div class="kpi"><span>top-3 准确率</span><strong>{{ '%.2f' % (report.overall.top3 * 100) }}%</strong></div>
+  {% if report.overall.macro_auc %}
+    <div class="kpi"><span>macro AUC</span><strong>{{ '%.4f' % (report.overall.macro_auc) }}</strong></div>
+  {% endif %}
+  {% if report.overall.macro_ap %}
+    <div class="kpi"><span>macro AP</span><strong>{{ '%.4f' % (report.overall.macro_ap) }}</strong></div>
+  {% endif %}
+  <div class="kpi"><span>{{ report.monitor }} 最优 epoch</span><strong>{{ report.best_epoch }}</strong></div>
+</section>
+{% endif %}
+
+{% if report.charts %}
+<section class="card">
+  <h2>训练过程</h2>
+  <p class="muted small">
+    共 {{ report.epochs_run }} 个 epoch，按 {{ report.monitor }} macro-F1 选模型；第
+    {{ report.best_epoch }} 轮最优（{{ '%.4f' % report.best_f1 if report.best_f1 is not none else '-' }}）。
+  </p>
+  <div class="charts">
+    {% for chart in report.charts %}
+      <figure class="chart-box">
+        <figcaption>
+          {{ chart.title }}
+          <span class="legend">
+            {% for name, color in chart.legend %}
+              <i style="background:{{ color }}"></i>{{ name }}
+            {% endfor %}
+          </span>
+        </figcaption>
+        {{ chart.svg }}
+      </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>图表</h2>
+  {% if report.artifacts and report.artifacts[0].exists %}
+    <div class="figures">
+      {% for item in report.artifacts %}
+        {% if item.exists %}
+          <figure>
+            <a href="{{ url_for('web.artifact', name=item.name) }}" target="_blank">
+              <img src="{{ url_for('web.artifact', name=item.name) }}" alt="{{ item.title }}">
+            </a>
+            <figcaption>{{ item.title }}</figcaption>
+          </figure>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">暂无图片，运行评估脚本后会出现在这里。</p>
+  {% endif %}
+</section>
+
+{% if report.per_class %}
+<section class="card">
+  <h2>逐类指标（val）</h2>
+  <p class="muted small">按 F1 由低到高排序，方便定位难分类别。</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>类别</th><th>样本数</th><th>precision</th><th>recall</th><th>F1</th><th>AUC</th><th>AP</th></tr>
+      </thead>
+      <tbody>
+        {% for row in report.per_class|sort(attribute='f1') %}
+          <tr>
+            <td>{{ row.class }}</td>
+            <td class="num">{{ row.support }}</td>
+            <td class="num">{{ '%.4f' % (row.precision) }}</td>
+            <td class="num">{{ '%.4f' % (row.recall) }}</td>
+            <td class="num {{ 'bad' if row.f1 < 0.9 else '' }}">{{ '%.4f' % (row.f1) }}</td>
+            <td class="num">{{ '%.4f' % (row.auc) }}</td>
+            <td class="num">{{ '%.4f' % (row.ap) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

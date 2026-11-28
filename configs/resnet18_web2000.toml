@@ -1,0 +1,27 @@
+# 训练配置：网络真实药材图片 2004 张（20 类，train 1508 / val 496）
+[data]
+train_manifest = "data/herb_web/train.txt"
+val_manifest = "data/herb_web/val.txt"
+img_size = 224
+num_workers = 4
+dev_ratio = 0.1
+dev_seed = 0
+
+[model]
+pretrained = true
+
+[train]
+epochs = 20
+batch_size = 32
+optimizer = "sgd"
+lr = 0.01
+weight_decay = 0.0001
+warmup_epochs = 2
+label_smoothing = 0.1
+early_stop_patience = 6
+early_stop_min_delta = 0.001
+amp = false
+seed = 42
+
+[output]
+dir = "runs/resnet18_web2000"

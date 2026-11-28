@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}中药饮片识别{% endblock %}</title>
+  <link rel="stylesheet" href="{{ asset('style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" href="{{ url_for('web.recognize') }}"><span class="dot"></span><span class="brand-text">中药饮片识别</span></a>
+      <nav class="tabnav">
+        <a href="{{ url_for('web.recognize') }}" class="{{ 'on' if request.endpoint == 'web.recognize' }}">首页</a>
+        <a href="{{ url_for('pages.home') }}" class="{{ 'on' if request.endpoint == 'pages.home' }}">药材图鉴</a>
+        <a href="{{ url_for('pages.history') }}" class="{{ 'on' if request.endpoint == 'pages.history' }}">识别记录</a>
+        <a href="{{ url_for('pages.ai_chat') }}" class="{{ 'on' if request.endpoint == 'pages.ai_chat' }}">AI 问答</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">{% block content %}{% endblock %}</main>
+
+  <footer class="wrap foot">
+    ResNet-18 · 20 类中药饮片 · 课程科研实践 · <a href="{{ url_for('web.metrics') }}">模型指标</a>
+  </footer>
+
+  <div class="herb-modal" id="herbModal" hidden>
+    <div class="hm-mask" data-close="1"></div>
+    <div class="hm-panel" role="dialog" aria-modal="true" aria-labelledby="hmTitle">
+      <header class="hm-head">
+        <div class="hm-head-text">
+          <h2 class="hm-title" id="hmTitle">—</h2>
+          <p class="hm-sub" id="hmSub">—</p>
+        </div>
+        <button class="hm-close" type="button" data-close="1" aria-label="关闭详情">×</button>
+      </header>
+      <div class="hm-body" id="hmBody">
+        <dl class="hm-facts" id="hmFacts"></dl>
+        <section class="hm-section">
+          <h3>主要功用</h3>
+          <div class="hm-tags" id="hmFuncs"></div>
+        </section>
+        <section class="hm-section">
+          <h3>常见应用</h3>
+          <ul class="hm-list" id="hmApps"></ul>
+        </section>
+        <section class="hm-section">
+          <h3>用法用量</h3>
+          <p class="hm-text" id="hmUsage">—</p>
+        </section>
+        <section class="hm-section">
+          <h3>使用注意</h3>
+          <p class="hm-text hm-caution" id="hmCaution">—</p>
+        </section>
+        <section class="ai" id="hdAiPanel" hidden>
+          <header class="ai-head">
+            <h3 class="ai-title">AI 药师解读</h3>
+            <span class="ai-sub" id="hdAiSubject">—</span>
+            <button class="ai-regen" id="hdAiRegen" type="button">重新生成</button>
+          </header>
+          <div class="ai-text" id="hdAiText" aria-live="polite"></div>
+          <p class="ai-tip" id="hdAiTip" hidden></p>
+          <form class="ai-ask" id="hdAiForm" hidden>
+            <input id="hdAiQ" type="text" maxlength="300" autocomplete="off"
+                   placeholder="继续追问，例如：这味药和枸杞能一起泡水吗？">
+            <button id="hdAiSend" type="submit">提问</button>
+          </form>
+          <div class="ai-thread" id="hdAiThread"></div>
+          <p class="ai-note">解读由本机 Qwen2.5-7B 依据药材档案生成，仅供学习参考，不构成用药建议。</p>
+        </section>
+        <p class="hm-note">内容依据《中国药典》与中药学通用表述整理，仅作图鉴学习参考，不构成用药建议。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ asset('herb_detail.js') }}"></script>
+  <script src="{{ asset('ai_detail.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,27 @@
+# 键值对
+[data]
+train_manifest = "train.txt"
+val_manifest = "val.txt"
+img_size = 224
+num_workers = 8            # 读图子进程数
+dev_ratio = 0.08           # 从 train 按类别分层切出的 dev 比例，用于选模型/早停；0 表示退回直接用 val
+dev_seed = 0               # dev 划分固定，所有对比实验共用同一份，不随训练种子变化
+
+[model]
+pretrained = true   # 是否加载 ImageNet 预训练权重。训练时 true；推理时 app/infer.py 强制用 False
+
+[train]
+epochs = 30                #最多训练30轮，实际第13轮就早停了
+batch_size = 64            #每次训练64张图，显卡显存只有8GB
+optimizer = "sgd"          # sgd | adamw
+lr = 0.01
+weight_decay = 0.0001
+warmup_epochs = 3
+label_smoothing = 0.1
+early_stop_patience = 8    # 连续多少个 epoch 未提升就停；0 表示关闭早停
+early_stop_min_delta = 0.001  # dev macro-F1 超过历史最优至少这么多才算提升，抑制 val/dev 噪声
+amp = true
+seed = 42
+
+[output]
+dir = "runs/resnet18"  #保存模型和日志的目录

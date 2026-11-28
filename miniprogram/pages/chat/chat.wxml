@@ -1,0 +1,34 @@
+<view class="chat-page">
+  <view class="card intro">
+    <view class="intro-title">AI 问答</view>
+    <view class="intro-desc">直接向本地大模型提问，围绕中药饮片的功效、配伍与禁忌。</view>
+    <view class="status-row">
+      <view class="dot {{statusReady ? 'ok' : 'bad'}}"></view>
+      <text class="status-text">{{statusText}}</text>
+    </view>
+  </view>
+
+  <scroll-view class="thread" scroll-y scroll-into-view="{{anchor}}" scroll-with-animation>
+    <view wx:if="{{messages.length === 0}}" class="empty">
+      <view class="empty-title">还没有对话</view>
+      <view class="empty-desc">可以先试试这些问题</view>
+      <view class="chips">
+        <view class="chip" wx:for="{{suggests}}" wx:key="*this" data-q="{{item}}" bindtap="onSuggest">{{item}}</view>
+      </view>
+    </view>
+
+    <view wx:for="{{messages}}" wx:key="id" class="turn">
+      <view wx:if="{{item.role === 'user'}}" class="bubble user">{{item.text}}</view>
+      <view wx:else class="bubble ai {{item.loading ? 'typing' : ''}}">{{item.text}}</view>
+    </view>
+    <view id="bottom" class="bottom-pad"></view>
+  </scroll-view>
+
+  <view class="composer">
+    <textarea class="input" value="{{draft}}" placeholder="输入你的问题，例如：黄连和黄芩怎么区分？" maxlength="500" auto-height disabled="{{busy}}" bindinput="onInput" confirm-type="send" bindconfirm="onSend" />
+    <view class="actions">
+      <view class="btn ghost" bindtap="onClear">清空</view>
+      <view class="btn primary {{busy ? 'disabled' : ''}}" bindtap="onSend">{{busy ? '回答中' : '发送'}}</view>
+    </view>
+  </view>
+</view>

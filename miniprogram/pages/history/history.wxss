@@ -1,0 +1,84 @@
+/* pages/history/history.wxss */
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8rpx 18rpx;
+}
+
+.clear {
+  font-size: 25rpx;
+  color: #b4472f;
+}
+
+.list .item {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  padding: 22rpx;
+}
+
+.thumb {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 16rpx;
+  background: #f0ede4;
+  flex-shrink: 0;
+}
+
+.thumb.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b8b4a6;
+  font-size: 26rpx;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.row1 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #23281f;
+}
+
+.pct {
+  font-size: 26rpx;
+  color: #b08c3a;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 22rpx;
+  color: #a5a49c;
+  margin-top: 10rpx;
+}
+
+.err-box {
+  text-align: center;
+  padding: 60rpx 20rpx;
+}
+
+.err {
+  color: #b4472f;
+  font-size: 26rpx;
+  margin-bottom: 22rpx;
+}
+
+.retry {
+  display: inline-block;
+}
+
+.empty {
+  white-space: pre-line;
+  line-height: 1.8;
+}

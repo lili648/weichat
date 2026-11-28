@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>上传一张饮片照片</h1>
+  <p class="sub">ResNet-18 在 20 类中药饮片上微调返回类别与置信度，再由本机 Qwen2.5-7B 生成解读，可继续追问。</p>
+  <div class="chips chips-status">
+    <span class="chip {{ 'ok' if model.ready else 'warn' }}">
+      {{ '模型已加载' if model.ready else '模型未加载（首次识别时加载）' }}
+    </span>
+    <span class="chip">权重 {{ model.weights }}</span>
+    {% if model.epoch %}<span class="chip">epoch {{ model.epoch }}</span>{% endif %}
+    <span class="chip">{{ model.device }}</span>
+    <span class="chip ai-chip" data-state="{{ 'on' if llm.ready else 'off' }}"
+          title="{{ llm.error or '本地大模型已就绪，离线推理' }}">
+      AI 药师 {{ llm.model if llm.ready else '未就绪' }}
+    </span>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <div id="drop" class="dropzone" role="button" tabindex="0">
+      <input id="file" type="file" accept="image/*" hidden>
+      <input id="shot-input" type="file" accept="image/*" capture="environment" hidden>
+      <img id="preview" alt="待识别图片预览" hidden>
+      <div id="hint">
+        <strong class="only-desktop">拖拽图片到此处</strong>
+        <strong class="only-mobile">点击此处从相册选图</strong>
+        <span>支持 jpg / png / webp / bmp，最大 8 MB；手机上可直接调起后置摄像头拍照</span>
+      </div>
+    </div>
+    <div class="shotbar">
+      <button id="shot" class="ghost" type="button">拍照识别</button>
+      <button id="btn" class="primary" disabled>开始识别</button>
+    </div>
+    <p id="err" class="error" hidden></p>
+  </section>
+
+  <section class="card">
+    <div id="empty" class="muted center">
+      <div class="placeholder">识</div>
+      <p>结果会显示在这里</p>
+    </div>
+
+    <div id="out" hidden>
+      <div class="headline">
+        <div class="label">最可能的类别</div>
+        <div class="name" id="top-name">—</div>
+        <div class="pinyin" id="top-en">—</div>
+        <div class="percent"><span id="top-prob">0.0</span><small>%</small></div>
+        <div class="meter"><i id="top-bar" style="width:0"></i></div>
+      </div>
+      <div id="runners" class="runners"></div>
+      <details class="all">
+        <summary>查看全部 20 类概率</summary>
+        <div id="all-list" class="all-list"></div>
+      </details>
+      <p class="meta" id="meta"></p>
+
+      <section class="ai" id="aiPanel" hidden>
+        <header class="ai-head">
+          <h3 class="ai-title">AI 药师解读</h3>
+          <span class="ai-sub" id="aiSubject">—</span>
+          <button class="ai-regen" id="aiRegen" type="button">重新生成</button>
+        </header>
+        <div class="ai-text" id="aiText" aria-live="polite"></div>
+        <p class="ai-tip" id="aiTip" hidden></p>
+        <form class="ai-ask" id="aiForm" hidden>
+          <input id="aiQ" type="text" maxlength="300" autocomplete="off"
+                 placeholder="继续追问，例如：这味药和枸杞能一起泡水吗？">
+          <button id="aiSend" type="submit">提问</button>
+        </form>
+        <div class="ai-thread" id="aiThread"></div>
+        <p class="ai-note">解读由本机 Qwen2.5-7B 依据药材档案生成，仅供学习参考，不构成用药建议。</p>
+      </section>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('app.js') }}"></script>
+  <script src="{{ asset('recognize.js') }}"></script>
+  <script src="{{ asset('ai.js') }}"></script>
+{% endblock %}

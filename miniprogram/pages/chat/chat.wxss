@@ -1,0 +1,175 @@
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 20rpx 24rpx 0;
+}
+
+.intro {
+  flex: 0 0 auto;
+}
+
+.intro-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1f5f4b;
+}
+
+.intro-desc {
+  margin-top: 10rpx;
+  font-size: 25rpx;
+  color: #5d665d;
+  line-height: 1.55;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 12rpx;
+  background: #b8b8ae;
+}
+
+.dot.ok {
+  background: #1f5f4b;
+}
+
+.dot.bad {
+  background: #c2554a;
+}
+
+.status-text {
+  font-size: 24rpx;
+  color: #5d665d;
+  line-height: 1;
+}
+
+.thread {
+  flex: 1;
+  min-height: 0;
+  margin-top: 20rpx;
+}
+
+.empty {
+  padding: 48rpx 8rpx;
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 28rpx;
+  color: #23281f;
+}
+
+.empty-desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #8b8b85;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 24rpx;
+}
+
+.chip {
+  margin: 8rpx;
+  padding: 12rpx 22rpx;
+  background: #e8f1ec;
+  color: #1f5f4b;
+  border-radius: 100rpx;
+  font-size: 24rpx;
+}
+
+.turn {
+  margin-bottom: 20rpx;
+}
+
+.bubble {
+  max-width: 86%;
+  padding: 20rpx 24rpx;
+  border-radius: 22rpx;
+  font-size: 27rpx;
+  line-height: 1.6;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.bubble.user {
+  margin-left: auto;
+  background: #1f5f4b;
+  color: #ffffff;
+  border-top-right-radius: 8rpx;
+}
+
+.bubble.ai {
+  margin-right: auto;
+  background: #ffffff;
+  color: #23281f;
+  border-top-left-radius: 8rpx;
+  box-shadow: 0 6rpx 24rpx rgba(31, 95, 75, 0.06);
+}
+
+.bubble.typing {
+  color: #8b8b85;
+}
+
+.bottom-pad {
+  height: 20rpx;
+}
+
+.composer {
+  flex: 0 0 auto;
+  padding: 16rpx 0 24rpx;
+  background: #f5f2ea;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 88rpx;
+  max-height: 240rpx;
+  padding: 22rpx 24rpx;
+  background: #ffffff;
+  border-radius: 20rpx;
+  font-size: 27rpx;
+  line-height: 1.5;
+  color: #23281f;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.btn {
+  margin-left: 16rpx;
+  padding: 16rpx 40rpx;
+  border-radius: 100rpx;
+  font-size: 27rpx;
+  line-height: 1;
+}
+
+.btn.ghost {
+  background: #ffffff;
+  color: #5d665d;
+}
+
+.btn.primary {
+  background: #1f5f4b;
+  color: #ffffff;
+}
+
+.btn.primary.disabled {
+  background: #9db6ab;
+}

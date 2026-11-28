@@ -1,0 +1,105 @@
+<view class="page">
+
+  <!-- 顶部标题 -->
+  <view class="hero">
+    <view class="hero-left">
+      <view class="hero-title">中药饮片识别</view>
+      <view class="hero-sub">ResNet-18 · 20 类常见饮片</view>
+    </view>
+    <view class="status {{serviceOk ? 'on' : 'off'}}" bindtap="toggleSetting">
+      <view class="dot"></view>
+      <text>{{serviceOk ? '已连接' : '未连接'}}</text>
+    </view>
+  </view>
+
+  <!-- 服务地址设置 -->
+  <view class="card setting" wx:if="{{showSetting}}">
+    <view class="section-title">服务地址</view>
+    <input class="addr-input" value="{{baseInput}}" bindinput="onBaseInput" placeholder="http://192.168.1.10:5001" />
+    <view class="addr-hint" wx:if="{{addrHint}}">{{addrHint}}</view>
+    <view class="setting-actions">
+      <view class="btn-ghost btn-sm" bindtap="resetBase">恢复默认</view>
+      <view class="btn-ghost btn-sm" bindtap="toggleSetting">取消</view>
+      <view class="btn-primary btn-sm" bindtap="saveBase">保存</view>
+    </view>
+  </view>
+
+  <!-- AI 问答入口 -->
+  <view class="card" bindtap="goChat">
+    <view class="section-title">AI 饮片问答</view>
+    <view class="muted">不确定是哪味药？直接问 AI 助手</view>
+  </view>
+
+  <!-- 识别入口 -->
+  <view class="card">
+    <view class="upload-zone" wx:if="{{!imgPath}}" bindtap="pickAlbum">
+      <view class="upload-icon">＋</view>
+      <view class="upload-title">拍照或从相册选择饮片照片</view>
+      <view class="muted">建议主体居中、光线均匀，背景简洁</view>
+    </view>
+
+    <view wx:else class="preview-wrap">
+      <image class="preview" src="{{imgPath}}" mode="aspectFill" bindtap="previewImage"></image>
+      <view class="preview-btn" bindtap="reset">重新选择</view>
+    </view>
+
+    <view class="actions">
+      <view class="btn-ghost action" bindtap="takePhoto">拍照</view>
+      <view class="btn-ghost action" bindtap="pickAlbum">相册</view>
+    </view>
+
+    <view class="err" wx:if="{{errMsg}}">{{errMsg}}</view>
+  </view>
+
+  <!-- 识别结果 -->
+  <block wx:if="{{result}}">
+    <view class="card result-main">
+      <view class="result-head">
+        <view>
+          <view class="result-name">{{result.zh}}</view>
+          <view class="muted">{{result.en}} · 耗时 {{result.elapsed}} ms</view>
+        </view>
+        <view class="score">
+          <text class="score-num">{{result.pct}}</text>
+          <text class="score-unit">%</text>
+        </view>
+      </view>
+
+      <view class="bar">
+        <view class="bar-inner" style="width: {{result.pct}}%"></view>
+      </view>
+
+      <view class="tags">
+        <text class="tag" wx:if="{{result.category}}">{{result.category}}</text>
+        <text class="tag tag-gold" wx:if="{{result.nature}}">{{result.nature}}</text>
+      </view>
+
+      <view class="summary" wx:if="{{result.summary}}">{{result.summary}}</view>
+
+      <view class="result-actions">
+        <view class="btn-primary flex1" bindtap="goDetail">查看完整档案与解读</view>
+      </view>
+      <view class="saved-tip" wx:if="{{result.recordId}}">已自动存入识别记录</view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">候选结果 Top5</view>
+      <view class="top-item" wx:for="{{topList}}" wx:key="en">
+        <view class="top-row">
+          <view class="top-name {{item.main ? 'main' : ''}}">{{item.zh}}</view>
+          <view class="top-pct">{{item.pct}}%</view>
+        </view>
+        <view class="bar">
+          <view class="bar-inner {{item.main ? '' : 'gold'}}" style="width: {{item.ratio}}%"></view>
+        </view>
+      </view>
+      <view class="muted top-hint">置信度偏低时，建议换个角度重拍或补充更多特征部位</view>
+    </view>
+  </block>
+
+  <!-- 未识别时的引导 -->
+  <view class="card quick" wx:if="{{!result}}">
+    <view class="quick-link" bindtap="goCatalog">先逛逛药材图鉴 →</view>
+  </view>
+
+</view>

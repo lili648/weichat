@@ -1,0 +1,31 @@
+<view class="page">
+
+  <view class="search-wrap">
+    <input class="search" value="{{keyword}}" bindinput="onKeyword" placeholder="搜索药材名或拼音" confirm-type="search" />
+  </view>
+
+  <view class="muted count" wx:if="{{!loading}}">共 {{filtered.length}} 味饮片</view>
+
+  <view class="err-box" wx:if="{{errMsg}}">
+    <view class="err">{{errMsg}}</view>
+    <view class="btn-ghost btn-sm retry" bindtap="load">重新加载</view>
+  </view>
+
+  <view class="grid" wx:if="{{filtered.length}}">
+    <view class="grid-item" wx:for="{{shown}}" wx:key="pinyin" data-item="{{item}}" bindtap="goDetail">
+      <image wx:if="{{item.image_url}}" class="grid-img" src="{{item.image_url}}" mode="aspectFill" lazy-load></image>
+      <view wx:else class="grid-img placeholder">{{item.zh}}</view>
+      <view class="grid-body">
+        <view class="grid-name">{{item.zh}}</view>
+        <view class="grid-sub">{{item.profile.category || item.pinyin}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="more-wrap" wx:if="{{canExpand}}">
+    <view class="btn-ghost more-btn" bindtap="toggleExpand">{{moreText}}</view>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && !filtered.length && !errMsg}}">没有匹配的药材</view>
+
+</view>
